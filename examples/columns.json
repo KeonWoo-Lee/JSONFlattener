@@ -1,0 +1,12 @@
+{
+  "row_path": "/items",
+  "columns": [
+    {"name": "order_id", "path": "/id"},
+    {"name": "customer_name", "path": "/customer/name"},
+    {"name": "city", "path": "/customer/city"},
+    {"name": "paid", "path": "/paid"},
+    {"name": "total", "path": "/total"},
+    {"name": "sku", "path": "/sku", "source": "item"},
+    {"name": "quantity", "path": "/quantity", "source": "item"}
+  ]
+}

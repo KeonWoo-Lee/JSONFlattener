@@ -1,0 +1,29 @@
+[
+  {
+    "id": 101,
+    "customer": {"name": "김개발", "city": "서울"},
+    "paid": true,
+    "total": 12345.67890123456789,
+    "tags": ["신규", "온라인"],
+    "items": [
+      {"sku": "BOOK-01", "quantity": 2},
+      {"sku": "PEN-02", "quantity": 3}
+    ]
+  },
+  {
+    "id": 102,
+    "customer": {"name": "이데이터"},
+    "paid": false,
+    "total": 8000,
+    "tags": [],
+    "items": [{"sku": "NOTE-03", "quantity": 1}]
+  },
+  {
+    "id": 103,
+    "customer": {"name": "박리눅스", "city": null},
+    "paid": true,
+    "total": 0,
+    "tags": ["취소"],
+    "items": []
+  }
+]

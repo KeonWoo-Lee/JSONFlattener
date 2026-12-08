@@ -1,0 +1,14 @@
+[
+  {
+    "id": 101,
+    "customer": {"name": "김개발"},
+    "items": [
+      {"sku": "SKU-1", "quantity": 1},
+      {"sku": "SKU-2", "quantity": 2},
+      {"sku": "SKU-3", "quantity": 3},
+      {"sku": "SKU-4", "quantity": 4},
+      {"sku": "SKU-5", "quantity": 5},
+      {"sku": "SKU-6", "quantity": 6}
+    ]
+  }
+]
