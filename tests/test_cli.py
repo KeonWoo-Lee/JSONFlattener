@@ -77,7 +77,10 @@ def test_conflicting_plan_is_not_saved(tmp_path):
 
 
 def test_six_product_end_to_end_flow(tmp_path):
-    source = ROOT / "examples/six-products.json"
+    source = tmp_path / "six-products.json"
+    source.write_text(json.dumps([{"id": 101, "items": [
+        {"sku": f"SKU-{i}", "quantity": i} for i in range(1, 7)
+    ]}]), encoding="utf-8")
     schema = tmp_path / "schema.json"
     plan = tmp_path / "plan.json"
     output = tmp_path / "output.sam"

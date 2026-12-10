@@ -8,6 +8,7 @@ import simplejson as json
 
 from . import __version__
 from .analyzer import inspect_records
+from .cfg import load_cfg
 from .engine import dumps, extract_rows
 from .errors import ParserError
 from .models import Plan
@@ -27,7 +28,8 @@ def positive(value):
 def build_parser():
     parser = argparse.ArgumentParser(description="Discover JSON, select paths, export VARIABLE SAM")
     parser.add_argument("--version", action="version", version=__version__)
-    commands = parser.add_subparsers(dest="command", required=True)
+    parser.add_argument("-cfg", type=Path, help="Run a complete job from one .cfg file")
+    commands = parser.add_subparsers(dest="command")
     plan = commands.add_parser("plan", help="Turn schema selections into a reviewable output plan")
     plan.add_argument("schema", type=Path)
     plan.add_argument("--select", action="append", required=True, help="Key or object JSON Pointer")
@@ -86,9 +88,49 @@ def preview_rows(rows, plan, limit):
     }
 
 
+def run_cfg(path):
+    job = load_cfg(path)
+    # Preview never writes OUTFILE, even when the job contains an output path.
+    output = job.outfile if job.mode != "preview" else None
+    different_files(job.infile, output)
+    different_files(path, output)
+    if output is not None and output.exists() and not job.overwrite:
+        raise ParserError(f"Output already exists: {output}; set OVERWRITE = true in the CFG")
+    input_format = (
+        detect_format(job.infile.name) if job.input_format == "auto" else job.input_format
+    )
+    with job.infile.open("rb") as stream:
+        schema = inspect_records(read_records(stream, input_format, job.records_path))
+        schema.update(records_path=job.records_path, input_format=input_format)
+        if job.mode == "inspect":
+            if output is not None:
+                output.parent.mkdir(parents=True, exist_ok=True)
+            save_json(schema, output, job.overwrite)
+            return
+        # Planning validates the entire observed structure before any output is staged.
+        plan = make_plan(schema, job.selections, job.sam.delimiter)
+        plan.missing = job.missing
+        stream.seek(0)
+        rows = extract_rows(read_records(stream, input_format, plan.records_path), plan)
+        if job.mode == "preview":
+            print(dumps(preview_rows(rows, plan, job.limit)))
+        else:
+            output.parent.mkdir(parents=True, exist_ok=True)
+            count = export_file(rows, plan, output, job.overwrite)
+            print(f"Wrote {count} SAM rows to {output}", file=sys.stderr)
+
+
 def main(argv=None):
-    args = build_parser().parse_args(argv)
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    if args.cfg is not None and args.command is not None:
+        parser.error("Use -cfg FILE by itself, without a subcommand")
+    if args.cfg is None and args.command is None:
+        parser.error("Provide -cfg FILE or a subcommand (inspect, plan, preview, extract)")
     try:
+        if args.cfg is not None:
+            run_cfg(args.cfg)
+            return 0
         if args.command == "plan":
             different_files(args.schema, args.output)
             result = make_plan(load_json(args.schema), args.select, args.delimiter)

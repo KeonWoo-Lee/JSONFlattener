@@ -26,6 +26,7 @@
 |[__main__.py](src/jsonparser/__main__.py)|`main()` 호출|`python -m jsonparser` → 종료 코드|패키지 실행 진입점|
 |[__init__.py](src/jsonparser/__init__.py)|`__version__`|패키지 import → 설명·버전|패키지 기본 정보|
 |[cli.py](src/jsonparser/cli.py)|`build_parser`, `main`, `preview_rows`|명령행 인자 → 단계 호출·화면/파일 출력|사용자 명령과 엔진 연결|
+|[cfg.py](src/jsonparser/cfg.py)|`JobConfig`, `load_cfg`|INI .cfg → 검증된 작업 설정|입력·출력 경로, 실행 모드, 선택 경로·SAM 옵션 해석|
 |[reader.py](src/jsonparser/reader.py)|`read_records`, `detect_format`|바이너리 파일 → 레코드 iterator|JSON/JSONL 읽기와 레코드 경계|
 |[analyzer.py](src/jsonparser/analyzer.py)|`inspect_records`, `_kind`|레코드 iterator → 스키마 dict|경로·타입·배열·통계 관찰|
 |[planner.py](src/jsonparser/planner.py)|`make_plan`|스키마·선택 경로 → `Plan`|선택을 출력 컬럼과 행 기준으로 변환|
@@ -37,6 +38,22 @@
 |[errors.py](src/jsonparser/errors.py)|`ParserError`|오류 원인 → 공통 예외|사용자에게 보여 줄 입력·추출 오류|
 
 ## 3. 명령별 실제 호출 흐름
+
+### -cfg 작업.cfg
+
+```text
+cfg.load_cfg → 입력·출력·MODE·SELECT 검증 (경로는 CFG 위치 기준)
+  → cli.run_cfg → 전체 입력 관찰
+  → inspect: 관찰 스키마를 화면 또는 OUTFILE에 출력
+  → preview/extract: planner.make_plan으로 계획을 내부 생성·검증
+      → reader로 다시 읽기 → engine.extract_rows
+      → preview: LIMIT개 행과 SAM 문자열을 화면에 표시 (파일 생성 없음)
+      → extract: 전체 SAM을 OUTFILE에 저장
+```
+
+CFG에는 INFILE, OUTFILE과 실행 옵션이 들어간다. 기존 `--config` 계획 JSON에는
+컬럼 매핑과 행 기준이 들어간다. CFG 실행은 이 계획을 자동 생성하므로 중간 JSON 파일이 필요 없다.
+설정 형식과 예제는 [README](README.md#cfg-작업-파일)를 참고한다.
 
 ### inspect
 

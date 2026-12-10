@@ -15,6 +15,7 @@ jobs:
       - run: python -m pip install -e ".[dev]"
       - run: ruff check .
       - run: pytest -q
+      - run: python -m jsonparser -cfg examples/six-products.cfg
       - run: python -m jsonparser inspect examples/orders.json -o schema.json
       - run: python -m jsonparser plan schema.json --select /id --select /customer -o plan.json
       - run: python -m jsonparser extract examples/orders.json --config plan.json -o orders.sam
